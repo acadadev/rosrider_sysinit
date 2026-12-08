@@ -1,0 +1,15 @@
+[Unit]
+Description="bringup ekf_upstart"
+
+After=network-online.target chrony.service rosrider_upstart.service lidar_upstart.service state_upstart.service fximu_upstart.service
+Wants=network-online.target chrony.service rosrider_upstart.service lidar_upstart.service state_upstart.service fximu_upstart.service
+
+[Service]
+Type=simple
+TimeoutStopSec=15
+#ExecStartPre=/bin/sleep 10
+ExecStartPre=/usr/bin/chronyc waitsync 60 0.1
+ExecStart=/usr/sbin/ekf_upstart-start
+
+[Install]
+WantedBy=multi-user.target

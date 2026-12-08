@@ -1,0 +1,13 @@
+[Unit]
+Description="bringup rosrider_upstart"
+After=network-online.target chrony.service
+Wants=network-online.target chrony.service
+
+[Service]
+Type=simple
+#ExecStartPre=/bin/sleep 10
+ExecStartPre=/usr/bin/chronyc waitsync 60 0.1
+ExecStart=/usr/sbin/rosrider_upstart-start
+
+[Install]
+WantedBy=multi-user.target

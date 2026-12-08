@@ -1,0 +1,6 @@
+/etc/ros/jazzy/nav2_upstart.d/installed_files
+/etc/systemd/system/multi-user.target.wants/nav2_upstart.service
+/etc/ros/jazzy/nav2_upstart.d
+/usr/sbin/nav2_upstart-stop
+/usr/sbin/nav2_upstart-start
+/lib/systemd/system/nav2_upstart.service

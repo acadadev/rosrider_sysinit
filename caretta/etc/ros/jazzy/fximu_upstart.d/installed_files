@@ -1,0 +1,6 @@
+/lib/systemd/system/fximu_upstart.service
+/usr/sbin/fximu_upstart-stop
+/usr/sbin/fximu_upstart-start
+/etc/ros/jazzy/fximu_upstart.d
+/etc/systemd/system/multi-user.target.wants/fximu_upstart.service
+/etc/ros/jazzy/fximu_upstart.d/installed_files

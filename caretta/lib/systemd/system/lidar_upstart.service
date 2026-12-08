@@ -1,0 +1,15 @@
+# THIS IS A GENERATED FILE, NOT RECOMMENDED TO EDIT.
+
+[Unit]
+Description="bringup lidar_upstart"
+After=network-online.target chrony.service rosrider_upstart.service
+Wants=network-online.target chrony.service rosrider_upstart.service
+
+[Service]
+Type=simple
+#ExecStartPre=/bin/sleep 15
+ExecStartPre=/usr/bin/chronyc waitsync 60 0.1
+ExecStart=/usr/sbin/lidar_upstart-start
+
+[Install]
+WantedBy=multi-user.target
