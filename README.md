@@ -26,6 +26,12 @@ duckiebot/                       Raspberry Pi 4, camera + AprilTags, ROS_DOMAIN_
 So `caretta/lib/systemd/system/nav2_upstart.service` is
 `/lib/systemd/system/nav2_upstart.service` on caretta.
 
+Besides the services, each robot has `etc/chrony/chrony.conf`, and duckiebot
+has `etc/systemd/system/ros-timesync.service` and
+`usr/local/sbin/ros-timesync` (see [Time sync](#time-sync)). Both have
+`etc/systemd/system/wifi-powersave-off.service` and
+`usr/local/sbin/wifi-powersave-off` (see [Wi-Fi power save](#wi-fi-power-save)).
+
 ## A service
 
 Each ROS service is four files and a directory, all named after the service:
@@ -106,17 +112,79 @@ Packages come from `/home/can/rosrider_ws` unless a workspace is named.
 
 ## Time sync
 
+The laptop is the robots' time server, by IP address, not by name: the
+robots must not depend on mDNS to find their clock. Both robots have the same
+`/etc/chrony/chrony.conf`:
+
+```
+server 192.168.0.100 prefer iburst minpoll 2 maxpoll 2 xleave trust
+```
+
+The Ubuntu pools are listed as `noselect`, so chrony only ever syncs to the
+laptop. **When the laptop gets another address (a new place, a new network),
+change this line on both robots** and restart chrony
+(`systemctl restart chrony`). Nothing else holds the address.
+
 The two robots treat time differently on purpose.
 
 **caretta must have the right time.** Every unit runs
 `ExecStartPre=/usr/bin/chronyc waitsync 60 0.1`: the node waits until chrony
-is synchronised (up to 60 tries, 10 minutes) before it starts.
+is synchronised to the laptop (up to 60 tries, 10 minutes) before it starts.
 
-**duckiebot never waits for time.** Its units start after
-`ros-timesync.service` (in `duckiebot/etc/systemd/system/` and
-`duckiebot/usr/local/sbin/`), which waits up to 20 s for the laptop
-(`echo.local`) to become chrony's source and then lets everything start, synced
-or not. Without a time server, duckiebot runs on its own clock.
+**duckiebot never waits long for time.** Its units start after
+`ros-timesync.service`, which runs `/usr/local/sbin/ros-timesync`. The script
+reads the laptop's address from the `server ... prefer` line in `chrony.conf`,
+waits up to 20 s for it to be chrony's selected source, and then lets
+everything start, synced or not. Without a time server, duckiebot runs on its
+own clock (it has no RTC, so that clock is wrong). The result is in the log:
+
+```bash
+journalctl -b -u ros-timesync
+```
+
+## Wi-Fi power save
+
+Both robots use a USB Wi-Fi dongle (Realtek RTL8852BU, USB ID `35bc:0108`,
+out-of-tree `8852bu` driver built with DKMS from `~can/src/rtl8852bu-*`). With
+power save on, the radio sleeps between beacons: latency spikes and lost
+multicast, which breaks DDS discovery. Power save must be off.
+
+The driver honours `iw dev <if> set power_save off`, but a one-shot unit at
+boot does not keep it off:
+
+- The interface is named after the dongle's MAC (`wlx<mac>`), so a unit that
+  names it breaks when the dongle is swapped. duckiebot had such a unit,
+  `wifi-powersave-off.service` for `wlx74da38dc6b89`, and a udev rule for an
+  Edimax dongle (`7392:c822`); both were left over from an old dongle and
+  removed on 2026-12-08 (backup in `/root/wifi-powersave-backup-20261208.tar`).
+- It ran at `network-online.target`, which can come before wpa_supplicant has
+  finished connecting.
+- After a reconnect or a USB reset of the dongle (caretta has had over-current
+  resets), the interface comes back with power save on, and a boot unit does
+  not run again.
+
+- A networkd-dispatcher hook (`routable.d`) was tried on 2026-12-08 and did
+  not work on duckiebot: networkd-dispatcher only ran it for interfaces that
+  existed when it started, and duckiebot's dongle appears later (its driver
+  loads at about 20 s, after a USB mode switch).
+
+So `wifi-powersave-off.service` runs `/usr/local/sbin/wifi-powersave-off`, a
+loop that checks every wireless interface every 10 s and turns power save off
+where it is on. It needs no interface name and no network event, and it
+catches a late dongle, a swapped dongle, reconnects and USB resets. It logs
+only when it had to turn power save off:
+
+```bash
+journalctl -b -u wifi-powersave-off   # wlx...: turned power save off, now: Power save: off
+iw dev $(basename /sys/class/net/wl*) get power_save
+```
+
+On duckiebot, journal lines from before chrony steps the clock (about 28 s
+after boot; the Pi 4 has no RTC) can go missing, so the boot-time line may
+not be there; `iw ... get power_save` is the check.
+
+USB autosuspend is already off for the dongle (`power/control` is `on`), so
+there is no udev rule for it.
 
 ## Adding a service
 

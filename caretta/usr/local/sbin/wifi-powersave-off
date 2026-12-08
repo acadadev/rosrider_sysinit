@@ -1,0 +1,16 @@
+#!/bin/sh
+# Keep Wi-Fi power save off on every wireless interface, whatever its name.
+# Checks every 10 s, so it also covers a dongle that shows up late at boot,
+# a renamed or swapped dongle (wlx<mac>), reconnects and USB resets.
+# Logs only when it had to turn power save off: journalctl -u wifi-powersave-off
+while true; do
+    for w in /sys/class/net/*/wireless; do
+        [ -d "$w" ] || continue
+        i=$(basename "$(dirname "$w")")
+        if /usr/sbin/iw dev "$i" get power_save 2>/dev/null | grep -q ': on'; then
+            /usr/sbin/iw dev "$i" set power_save off
+            echo "$i: turned power save off, now: $(/usr/sbin/iw dev "$i" get power_save 2>&1)"
+        fi
+    done
+    sleep 10
+done

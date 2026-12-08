@@ -1,0 +1,11 @@
+[Unit]
+Description=Keep Wi-Fi power save off on all wireless interfaces
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/wifi-powersave-off
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

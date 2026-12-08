@@ -1,12 +1,20 @@
 #!/bin/bash
 # Wait up to 20 s for the laptop to be chrony's selected source, then start ROS anyway.
-LAPTOP=echo.local
+# The laptop is the "server ... prefer" line in chrony.conf (by IP address): change
+# it there when the laptop's address changes, this script follows.
+CONF=/etc/chrony/chrony.conf
+LAPTOP=$(awk '$1 == "server" && / prefer/ {print $2; exit}' "$CONF")
+if [ -z "$LAPTOP" ]; then
+    echo "ros-timesync: no 'server ... prefer' line in $CONF, not waiting"
+    exit 0
+fi
 for i in $(seq 20); do
-    if chronyc -n sources 2>/dev/null | grep -q "^\^\*.*${LAPTOP}"; then
-        echo "ros-timesync: synced to laptop after ${i} s"
+    # -n: addresses, not names, so this matches the IP from chrony.conf
+    if chronyc -n sources 2>/dev/null | grep -q "^\^\* *${LAPTOP//./\\.} "; then
+        echo "ros-timesync: synced to laptop ${LAPTOP} after ${i} s"
         exit 0
     fi
     sleep 1
 done
-echo "ros-timesync: no laptop sync after 20 s, running on the robot's own clock"
+echo "ros-timesync: no sync to laptop ${LAPTOP} after 20 s, running on the robot's own clock"
 exit 0
