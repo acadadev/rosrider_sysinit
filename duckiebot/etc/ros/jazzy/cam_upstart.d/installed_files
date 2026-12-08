@@ -1,0 +1,5 @@
+/etc/ros/jazzy/cam_upstart.d/installed_files
+/etc/ros/jazzy/cam_upstart.d
+/usr/sbin/cam_upstart-stop
+/usr/sbin/cam_upstart-start
+/lib/systemd/system/cam_upstart.service

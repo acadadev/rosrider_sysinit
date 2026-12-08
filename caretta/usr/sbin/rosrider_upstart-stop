@@ -1,5 +1,4 @@
 #!/bin/bash
-# THIS IS A GENERATED FILE, NOT RECOMMENDED TO EDIT.
 
 PID=$(cat /tmp/rosrider_upstart.pid)
 logger -p user.info "Attempting to stop rosrider_upstart (PID $PID)"

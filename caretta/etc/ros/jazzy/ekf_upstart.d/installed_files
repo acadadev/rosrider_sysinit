@@ -1,5 +1,4 @@
 /etc/ros/jazzy/ekf_upstart.d/installed_files
-/etc/systemd/system/multi-user.target.wants/ekf_upstart.service
 /etc/ros/jazzy/ekf_upstart.d
 /usr/sbin/ekf_upstart-stop
 /usr/sbin/ekf_upstart-start

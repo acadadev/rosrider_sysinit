@@ -1,0 +1,67 @@
+#!/bin/bash
+
+source /opt/ros/jazzy/setup.bash
+source /home/can/rosrider_ws/install/setup.bash
+
+export ROS_DOMAIN_ID=1
+export ROS_VERSION=2
+export ROS_PYTHON_VERSION=3
+export ROS_DISTRO=jazzy
+export ROBOT_MODEL=duckiebot
+
+function log() {
+  logger -s -p user.$1 ${@:2}
+}
+
+export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+
+rmw="rmw_fastrtps_cpp"
+rmw_config=""
+
+if [[ "$rmw" == "rmw_fastrtps_cpp" ]]
+then
+  if [[ ! -z $rmw_config ]]
+  then
+    export FASTRTPS_DEFAULT_PROFILES_FILE=$rmw_config
+  fi
+elif [[ "$rmw" == "rmw_cyclonedds_cpp" ]]
+then
+  if [[ ! -z $rmw_config ]]
+  then
+    export CYCLONEDDS_URI=$rmw_config
+  fi
+fi
+
+JOB_FOLDER=/etc/ros/jazzy/rosrider_upstart.d
+
+log_path="/tmp"
+if [[ ! -d $log_path ]]; then
+  CREATED_LOGDIR=true
+  trap 'CREATED_LOGDIR=false' ERR
+    log warn "rosrider_upstart: The log directory you specified \"$log_path\" does not exist. Attempting to create."
+    mkdir -p $log_path 2>/dev/null
+    chown can:can $log_path 2>/dev/null
+    chmod ug+wr $log_path 2>/dev/null
+  trap - ERR
+  # if log_path could not be created, default to tmp
+  if [[ $CREATED_LOGDIR == false ]]; then
+    log warn "rosrider_upstart: The log directory you specified \"$log_path\" cannot be created. Defaulting to \"/tmp\"!"
+    log_path="/tmp"
+  fi
+fi
+
+export ROS_HOSTNAME=$(hostname)
+
+export ROS_HOME=${ROS_HOME:=$(echo ~can)/.ros}
+export ROS_LOG_DIR=$log_path
+
+log info "rosrider_upstart: Launching ROS_HOSTNAME=$ROS_HOSTNAME, ROS_IP=$ROS_IP, ROS_MASTER_URI=$ROS_MASTER_URI, ROS_HOME=$ROS_HOME, ROS_LOG_DIR=$log_path"
+
+ros2 launch rosrider_node rosrider_node.launch.py &
+
+PID=$!
+
+log info "rosrider_upstart: Started ros2 launch as background process, PID $PID, ROS_LOG_DIR=$ROS_LOG_DIR"
+echo "$PID" > $log_path/rosrider_upstart.pid
+
+wait "$PID"

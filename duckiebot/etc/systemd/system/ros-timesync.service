@@ -1,0 +1,12 @@
+[Unit]
+Description=Wait briefly for time sync from the laptop (never blocks boot)
+After=network-online.target chrony.service
+Wants=network-online.target chrony.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=-/usr/local/sbin/ros-timesync
+
+[Install]
+WantedBy=multi-user.target

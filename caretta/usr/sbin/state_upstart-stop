@@ -1,5 +1,4 @@
 #!/bin/bash
-# THIS IS A GENERATED FILE, NOT RECOMMENDED TO EDIT.
 
 PID=$(cat /tmp/state_upstart.pid)
 logger -p user.info "Attempting to stop state_upstart (PID $PID)"

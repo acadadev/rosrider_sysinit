@@ -1,0 +1,14 @@
+[Unit]
+Description="bringup rosrider_upstart"
+After=network-online.target ros-timesync.service
+Wants=network-online.target ros-timesync.service
+
+[Service]
+Type=simple
+TimeoutStopSec=15
+User=can
+Group=can
+ExecStart=/usr/sbin/rosrider_upstart-start
+
+[Install]
+WantedBy=multi-user.target

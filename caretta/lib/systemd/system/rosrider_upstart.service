@@ -5,6 +5,9 @@ Wants=network-online.target chrony.service
 
 [Service]
 Type=simple
+TimeoutStopSec=15
+User=can
+Group=can
 #ExecStartPre=/bin/sleep 10
 ExecStartPre=/usr/bin/chronyc waitsync 60 0.1
 ExecStart=/usr/sbin/rosrider_upstart-start

@@ -1,5 +1,4 @@
 /etc/ros/jazzy/rosrider_upstart.d/installed_files
-/etc/systemd/system/multi-user.target.wants/rosrider_upstart.service
 /etc/ros/jazzy/rosrider_upstart.d
 /usr/sbin/rosrider_upstart-stop
 /usr/sbin/rosrider_upstart-start

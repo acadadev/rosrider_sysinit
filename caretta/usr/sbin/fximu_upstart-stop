@@ -1,5 +1,4 @@
 #!/bin/bash
-# THIS IS A GENERATED FILE, NOT RECOMMENDED TO EDIT.
 
 PID=$(cat /tmp/fximu_upstart.pid)
 logger -p user.info "Attempting to stop fximu_upstart (PID $PID)"

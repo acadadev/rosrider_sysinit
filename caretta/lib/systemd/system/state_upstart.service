@@ -5,6 +5,9 @@ Wants=network-online.target chrony.service rosrider_upstart.service lidar_upstar
 
 [Service]
 Type=simple
+TimeoutStopSec=15
+User=can
+Group=can
 #ExecStartPre=/bin/sleep 20
 ExecStartPre=/usr/bin/chronyc waitsync 60 0.1
 ExecStart=/usr/sbin/state_upstart-start
