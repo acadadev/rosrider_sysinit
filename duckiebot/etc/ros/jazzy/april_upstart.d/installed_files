@@ -1,5 +1,0 @@
-/etc/ros/jazzy/april_upstart.d/installed_files
-/etc/ros/jazzy/april_upstart.d
-/usr/sbin/april_upstart-stop
-/usr/sbin/april_upstart-start
-/lib/systemd/system/april_upstart.service

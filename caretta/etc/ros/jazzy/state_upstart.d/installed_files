@@ -1,5 +1,0 @@
-/etc/ros/jazzy/state_upstart.d/installed_files
-/usr/sbin/state_upstart-start
-/etc/ros/jazzy/state_upstart.d
-/lib/systemd/system/state_upstart.service
-/usr/sbin/state_upstart-stop

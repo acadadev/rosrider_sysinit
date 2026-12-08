@@ -1,5 +1,0 @@
-/usr/sbin/lidar_upstart-stop
-/lib/systemd/system/lidar_upstart.service
-/etc/ros/jazzy/lidar_upstart.d/installed_files
-/usr/sbin/lidar_upstart-start
-/etc/ros/jazzy/lidar_upstart.d

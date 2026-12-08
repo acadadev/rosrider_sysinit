@@ -1,5 +1,0 @@
-/etc/ros/jazzy/localization_upstart.d/installed_files
-/etc/ros/jazzy/localization_upstart.d
-/usr/sbin/localization_upstart-stop
-/usr/sbin/localization_upstart-start
-/lib/systemd/system/localization_upstart.service

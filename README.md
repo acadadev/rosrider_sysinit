@@ -17,7 +17,7 @@ filesystem:
 caretta/                         Raspberry Pi 5, nav2 + slam_toolbox, ROS_DOMAIN_ID 2
 duckiebot/                       Raspberry Pi 4, camera + AprilTags, ROS_DOMAIN_ID 1
 └── <robot>/
-    ├── etc/ros/jazzy/<name>_upstart.d/installed_files
+    ├── etc/ros/autobot/<name>_upstart.d/installed_files
     ├── lib/systemd/system/<name>_upstart.service
     └── usr/sbin/<name>_upstart-start
         usr/sbin/<name>_upstart-stop
@@ -31,6 +31,8 @@ has `etc/systemd/system/ros-timesync.service` and
 `usr/local/sbin/ros-timesync` (see [Time sync](#time-sync)). Both have
 `etc/systemd/system/wifi-powersave-off.service` and
 `usr/local/sbin/wifi-powersave-off` (see [Wi-Fi power save](#wi-fi-power-save)).
+Both have `boot/firmware/config.txt`, the Raspberry Pi firmware config (see
+[Boot config](#boot-config)).
 
 ## A service
 
@@ -41,16 +43,22 @@ Each ROS service is four files and a directory, all named after the service:
 | `/lib/systemd/system/<name>_upstart.service` | root, 644 | The systemd unit: ordering, user, the start script |
 | `/usr/sbin/<name>_upstart-start` | root, 755 | Sources ROS and the workspace, sets the ROS environment, runs `ros2 launch` |
 | `/usr/sbin/<name>_upstart-stop` | root, 755 | Stops the launch by its PID (see [Notes](#notes)) |
-| `/etc/ros/jazzy/<name>_upstart.d/` | 755 | The job directory |
-| `/etc/ros/jazzy/<name>_upstart.d/installed_files` | 600 | The list of the files above |
+| `/etc/ros/autobot/<name>_upstart.d/` | 755 | The job directory |
+| `/etc/ros/autobot/<name>_upstart.d/installed_files` | 600 | The list of the files above |
 
 The names must end in `_upstart` and the job directory must exist:
 [capcom](https://github.com/acadadev/capcom) finds a robot's services by
-scanning `/etc/ros/jazzy/*_upstart.d`.
+scanning `/etc/ros/autobot/*_upstart.d`.
 
 The layout comes from `robot_upstart`. That package is no longer maintained
 and is not used any more: these files are written and kept by hand, following
 its output.
+
+The job directories live in `/etc/ros/autobot`. `robot_upstart` put them in
+`/etc/ros/<ros distro>` (`/etc/ros/jazzy`); they were moved on 2026-12-08 so
+the path names this setup, not the ROS release (`/opt/ros/jazzy`, the ROS
+install, is unchanged). The start scripts set `JOB_FOLDER` to their job
+directory, but nothing reads it.
 
 ### Conventions
 
@@ -86,6 +94,28 @@ ROS_DOMAIN_ID 2, ROBOT_MODEL caretta.
 | `carto` | disabled | `rosrider_cartographer cartographer_noimu.launch.py` | rosrider, lidar, state |
 | `fximu` | disabled | `fximu_driver fximu_node.launch.py` (fximu_ws) | rosrider, lidar |
 | `ekf` | disabled | `rosrider_node ekf.launch.py` | rosrider, lidar, state, fximu |
+
+caretta runs a PREEMPT_RT kernel (`linux-raspi-realtime`; `/sys/kernel/realtime`
+is 1). `rosrider` is its one real-time service:
+
+```
+CPUSchedulingPolicy=fifo
+CPUSchedulingPriority=40
+```
+
+systemd sets this as root before it switches to `can`, so no rtprio limit or
+code change is needed, and every process and thread of the launch inherits it:
+`rosrider_node` (its 20 Hz I2C loop to the board), `twist_mux` (the `cmd_vel`
+path to it) and the launcher. Priority 40 is above every ordinary process
+(nav2, slam_toolbox, the lidar driver) and below the kernel's interrupt
+threads (FIFO 50): the node waits on the I2C interrupt for every transfer, so
+interrupts must always run first. The kernel's RT throttling
+(`sched_rt_runtime_us` 950000) keeps 5% of each CPU for normal tasks even if a
+FIFO thread spins. Check:
+
+```bash
+ps -Lo cls,rtprio,comm -p $(pgrep -x rosrider_node) | sort | uniq -c   # FF 40
+```
 
 ### duckiebot
 
@@ -186,6 +216,38 @@ not be there; `iw ... get power_save` is the check.
 USB autosuspend is already off for the dongle (`power/control` is `on`), so
 there is no udev rule for it.
 
+## Boot config
+
+`/boot/firmware/config.txt` is the Raspberry Pi firmware config, read at
+boot. The two robots share most of it; they differ in:
+
+| Setting | caretta (Pi 5) | duckiebot (Pi 4) |
+|---|---|---|
+| `[pi5] arm_freq` | 2400 | 2000 (no effect on a Pi 4) |
+| `start_x=1` | yes | no |
+| `dtoverlay=ov9281` (camera) | no | yes |
+
+Both turn off the onboard Wi-Fi and Bluetooth (`disable-wifi`,
+`disable-bt`): the robots use the USB dongle.
+
+**USB current.** `usb_max_current_enable=1` is in the `[pi5]` section of
+both. On a Pi 5 the firmware limits all USB ports together to 600 mA unless
+the supply announces 5 A; caretta's supply reports 3 A
+(`/proc/device-tree/chosen/power/max_current` = 3000), so without this line
+the Wi-Fi dongle tripped the limit and reset (over-current, 2026-12-08). With
+it the limit is 1.6 A. On duckiebot (Pi 4) the line does nothing: a Pi 4
+always allows 1.2 A for its USB ports. It is there so the files stay alike.
+
+Check, on a Pi 5:
+
+```bash
+vcgencmd get_config usb_max_current_enable    # usb_max_current_enable=1
+journalctl -k -b | grep -i over-current       # nothing
+```
+
+Changes take effect at the next reboot. The file is on the FAT boot
+partition, so its mode on the robot is 755 whatever it is in the repo.
+
 ## Adding a service
 
 1. Copy an existing service's three files under the new name, for example
@@ -199,9 +261,9 @@ there is no udev rule for it.
    chown root:root /lib/systemd/system/<name>_upstart.service /usr/sbin/<name>_upstart-*
    chmod 644 /lib/systemd/system/<name>_upstart.service
    chmod 755 /usr/sbin/<name>_upstart-*
-   mkdir -p /etc/ros/jazzy/<name>_upstart.d
-   cp etc/ros/jazzy/<name>_upstart.d/installed_files /etc/ros/jazzy/<name>_upstart.d/
-   chmod 600 /etc/ros/jazzy/<name>_upstart.d/installed_files
+   mkdir -p /etc/ros/autobot/<name>_upstart.d
+   cp etc/ros/autobot/<name>_upstart.d/installed_files /etc/ros/autobot/<name>_upstart.d/
+   chmod 600 /etc/ros/autobot/<name>_upstart.d/installed_files
    systemctl daemon-reload
    systemctl enable --now <name>_upstart     # or just start, to keep it off at boot
    ```
@@ -233,3 +295,5 @@ No output means every file on the robot matches the repo.
 - **The stop scripts are not used by systemd:** the units have no
   `ExecStop=`, so systemd stops a service by signalling every process in its
   cgroup. The scripts stop a launch by hand.
+- **`~can/bin/status`** on each robot (not in this repo) lists the services
+  from `/etc/ros/autobot/*_upstart.d` with their enabled/active state.

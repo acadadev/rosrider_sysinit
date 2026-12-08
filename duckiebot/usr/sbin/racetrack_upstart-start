@@ -32,7 +32,7 @@ then
   fi
 fi
 
-JOB_FOLDER=/etc/ros/jazzy/racetrack_upstart.d
+JOB_FOLDER=/etc/ros/autobot/racetrack_upstart.d
 
 log_path="/tmp"
 if [[ ! -d $log_path ]]; then

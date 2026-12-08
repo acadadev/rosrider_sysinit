@@ -1,5 +1,0 @@
-/etc/ros/jazzy/follow_upstart.d/installed_files
-/etc/ros/jazzy/follow_upstart.d
-/usr/sbin/follow_upstart-stop
-/usr/sbin/follow_upstart-start
-/lib/systemd/system/follow_upstart.service

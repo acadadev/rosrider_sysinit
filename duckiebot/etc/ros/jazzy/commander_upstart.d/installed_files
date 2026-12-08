@@ -1,5 +1,0 @@
-/etc/ros/jazzy/commander_upstart.d/installed_files
-/etc/ros/jazzy/commander_upstart.d
-/usr/sbin/commander_upstart-stop
-/usr/sbin/commander_upstart-start
-/lib/systemd/system/commander_upstart.service

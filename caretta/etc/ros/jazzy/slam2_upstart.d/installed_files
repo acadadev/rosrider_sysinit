@@ -1,5 +1,0 @@
-/etc/ros/jazzy/slam2_upstart.d/installed_files
-/etc/ros/jazzy/slam2_upstart.d
-/usr/sbin/slam2_upstart-stop
-/usr/sbin/slam2_upstart-start
-/lib/systemd/system/slam2_upstart.service

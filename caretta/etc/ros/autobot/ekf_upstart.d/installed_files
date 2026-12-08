@@ -1,0 +1,5 @@
+/etc/ros/autobot/ekf_upstart.d/installed_files
+/etc/ros/autobot/ekf_upstart.d
+/usr/sbin/ekf_upstart-stop
+/usr/sbin/ekf_upstart-start
+/lib/systemd/system/ekf_upstart.service

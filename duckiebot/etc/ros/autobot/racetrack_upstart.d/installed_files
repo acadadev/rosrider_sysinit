@@ -1,0 +1,5 @@
+/etc/ros/autobot/racetrack_upstart.d/installed_files
+/etc/ros/autobot/racetrack_upstart.d
+/usr/sbin/racetrack_upstart-stop
+/usr/sbin/racetrack_upstart-start
+/lib/systemd/system/racetrack_upstart.service

@@ -1,0 +1,5 @@
+/etc/ros/autobot/state_upstart.d/installed_files
+/etc/ros/autobot/state_upstart.d
+/usr/sbin/state_upstart-stop
+/usr/sbin/state_upstart-start
+/lib/systemd/system/state_upstart.service

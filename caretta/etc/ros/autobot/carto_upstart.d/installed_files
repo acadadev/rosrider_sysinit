@@ -1,0 +1,5 @@
+/etc/ros/autobot/carto_upstart.d/installed_files
+/etc/ros/autobot/carto_upstart.d
+/usr/sbin/carto_upstart-stop
+/usr/sbin/carto_upstart-start
+/lib/systemd/system/carto_upstart.service

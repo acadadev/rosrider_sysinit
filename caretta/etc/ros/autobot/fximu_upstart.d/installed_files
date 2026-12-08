@@ -1,0 +1,5 @@
+/lib/systemd/system/fximu_upstart.service
+/usr/sbin/fximu_upstart-stop
+/usr/sbin/fximu_upstart-start
+/etc/ros/autobot/fximu_upstart.d
+/etc/ros/autobot/fximu_upstart.d/installed_files
