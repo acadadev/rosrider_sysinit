@@ -3,3 +3,4 @@
 /usr/sbin/commander_upstart-stop
 /usr/sbin/commander_upstart-start
 /lib/systemd/system/commander_upstart.service
+/etc/polkit-1/rules.d/50-autobot-programs.rules
