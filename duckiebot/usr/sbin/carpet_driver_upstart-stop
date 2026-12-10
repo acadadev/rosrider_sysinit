@@ -1,7 +1,7 @@
 #!/bin/bash
 
-PID=$(cat /tmp/loop_upstart.pid)
-logger -p user.info "Attempting to stop loop_upstart (PID $PID)"
+PID=$(cat /tmp/carpet_driver_upstart.pid)
+logger -p user.info "Attempting to stop carpet_driver_upstart (PID $PID)"
 kill $PID
 logger -s -p user.info "Waiting for ros2 launch process to end"
 while kill -0 $PID 2>/dev/null; do sleep 0.2; done

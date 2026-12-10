@@ -1,5 +1,5 @@
 [Unit]
-Description="bringup localization_upstart"
+Description="bringup carpet_localization_upstart"
 After=network-online.target ros-timesync.service rosrider_upstart.service cam_upstart.service april_upstart.service
 Wants=network-online.target ros-timesync.service rosrider_upstart.service cam_upstart.service april_upstart.service
 
@@ -8,7 +8,7 @@ Type=simple
 TimeoutStopSec=15
 User=can
 Group=can
-ExecStart=/usr/sbin/localization_upstart-start
+ExecStart=/usr/sbin/carpet_localization_upstart-start
 
 [Install]
 WantedBy=multi-user.target

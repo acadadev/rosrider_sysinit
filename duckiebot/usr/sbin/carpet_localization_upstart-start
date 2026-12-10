@@ -32,20 +32,20 @@ then
   fi
 fi
 
-JOB_FOLDER=/etc/ros/autobot/loop_upstart.d
+JOB_FOLDER=/etc/ros/autobot/carpet_localization_upstart.d
 
 log_path="/tmp"
 if [[ ! -d $log_path ]]; then
   CREATED_LOGDIR=true
   trap 'CREATED_LOGDIR=false' ERR
-    log warn "loop_upstart: The log directory you specified \"$log_path\" does not exist. Attempting to create."
+    log warn "carpet_localization_upstart: The log directory you specified \"$log_path\" does not exist. Attempting to create."
     mkdir -p $log_path 2>/dev/null
     chown can:can $log_path 2>/dev/null
     chmod ug+wr $log_path 2>/dev/null
   trap - ERR
   # if log_path could not be created, default to tmp
   if [[ $CREATED_LOGDIR == false ]]; then
-    log warn "loop_upstart: The log directory you specified \"$log_path\" cannot be created. Defaulting to \"/tmp\"!"
+    log warn "carpet_localization_upstart: The log directory you specified \"$log_path\" cannot be created. Defaulting to \"/tmp\"!"
     log_path="/tmp"
   fi
 fi
@@ -55,13 +55,13 @@ export ROS_HOSTNAME=$(hostname)
 export ROS_HOME=${ROS_HOME:=$(echo ~can)/.ros}
 export ROS_LOG_DIR=$log_path
 
-log info "loop_upstart: Launching ROS_HOSTNAME=$ROS_HOSTNAME, ROS_HOME=$ROS_HOME, ROS_LOG_DIR=$log_path"
+log info "carpet_localization_upstart: Launching ROS_HOSTNAME=$ROS_HOSTNAME, ROS_HOME=$ROS_HOME, ROS_LOG_DIR=$log_path"
 
 # this service runs as can user
-ros2 launch rosrider_image loop.launch.py &
+ros2 launch rosrider_image carpet_localization.launch.py &
 PID=$!
 
-log info "loop_upstart: Started ros2 launch as background process, PID $PID, ROS_LOG_DIR=$ROS_LOG_DIR"
-echo "$PID" > $log_path/loop_upstart.pid
+log info "carpet_localization_upstart: Started ros2 launch as background process, PID $PID, ROS_LOG_DIR=$ROS_LOG_DIR"
+echo "$PID" > $log_path/carpet_localization_upstart.pid
 
 wait "$PID"

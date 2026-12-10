@@ -1,0 +1,5 @@
+/etc/ros/autobot/carpet_localization_upstart.d/installed_files
+/etc/ros/autobot/carpet_localization_upstart.d
+/usr/sbin/carpet_localization_upstart-stop
+/usr/sbin/carpet_localization_upstart-start
+/lib/systemd/system/carpet_localization_upstart.service

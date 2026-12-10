@@ -2,7 +2,7 @@
 // duckiebot's program services, and nothing else: switching programs with a card.
 polkit.addRule(function(action, subject) {
     if (action.id == "org.freedesktop.systemd1.manage-units" && subject.user == "can") {
-        var units = ["loop_upstart.service", "localization_upstart.service",
+        var units = ["carpet_driver_upstart.service", "carpet_localization_upstart.service",
                      "follow_upstart.service"];
         var verbs = ["start", "stop", "restart"];
         if (units.indexOf(action.lookup("unit")) >= 0 &&

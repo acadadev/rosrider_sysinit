@@ -1,0 +1,5 @@
+/etc/ros/autobot/carpet_driver_upstart.d/installed_files
+/etc/ros/autobot/carpet_driver_upstart.d
+/usr/sbin/carpet_driver_upstart-stop
+/usr/sbin/carpet_driver_upstart-start
+/lib/systemd/system/carpet_driver_upstart.service
