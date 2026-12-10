@@ -1,5 +1,5 @@
 [Unit]
-Description="bringup racetrack_upstart"
+Description="bringup loop_upstart"
 After=network-online.target ros-timesync.service rosrider_upstart.service cam_upstart.service april_upstart.service localization_upstart.service
 Wants=network-online.target ros-timesync.service rosrider_upstart.service cam_upstart.service april_upstart.service localization_upstart.service
 
@@ -8,7 +8,7 @@ Type=simple
 TimeoutStopSec=15
 User=can
 Group=can
-ExecStart=/usr/sbin/racetrack_upstart-start
+ExecStart=/usr/sbin/loop_upstart-start
 
 [Install]
 WantedBy=multi-user.target

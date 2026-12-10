@@ -1,0 +1,5 @@
+/etc/ros/autobot/loop_upstart.d/installed_files
+/etc/ros/autobot/loop_upstart.d
+/usr/sbin/loop_upstart-stop
+/usr/sbin/loop_upstart-start
+/lib/systemd/system/loop_upstart.service
