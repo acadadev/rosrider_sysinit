@@ -134,11 +134,15 @@ ROS_DOMAIN_ID 1, ROBOT_MODEL duckiebot.
 | `cam` | enabled | `rosrider_image libcam.launch.py` | rosrider |
 | `april` | enabled | `rosrider_image april.launch.py` | rosrider, cam |
 | `commander` | enabled | `rosrider_image card_commander.launch.py` | rosrider, cam |
-| `carpet_localization` | disabled | `rosrider_image carpet_localization.launch.py` | rosrider, cam, april |
-| `carpet_driver` | disabled | `rosrider_image carpet_driver.launch.py` (the mat's loop) | rosrider, cam, april, carpet_localization |
+| `carpet_localization` | enabled | `rosrider_image carpet_localization.launch.py` | rosrider, cam, april |
+| `carpet_driver` | enabled | `rosrider_image carpet_driver.launch.py` (the mat's loop) | rosrider, cam, april, carpet_localization |
 | `follow` | disabled | `rosrider_image follow.launch.py` | rosrider, cam, april |
 
 `carpet_driver` and `follow` are alternative programs: run one at a time.
+The loop (`carpet_localization`, `carpet_driver`) is the boot program; the
+PROGRAM FOLLOW card switches to `follow`, PROGRAM LOOP back (`program_switcher`
+in `commander`). At boot the driver waits for the START card, taking itself to
+be parked on DOCK 0 until it sees a tag.
 Starting `carpet_driver` pulls in `carpet_localization`.
 
 `cam` preloads a locally built libcamera from `/usr/local/lib`
