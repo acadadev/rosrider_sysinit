@@ -36,7 +36,8 @@ lingering for `can` (see [Linger for can](#linger-for-can)).
 Both have `boot/firmware/config.txt`, the Raspberry Pi firmware config (see
 [Boot config](#boot-config)).
 duckiebot also has its sudo, polkit and udev rules, and the five-minute
-loggers (see [Permissions and loggers](#permissions-and-loggers)).
+loggers (see [Permissions and loggers](#permissions-and-loggers)), and
+`usr/local/sbin/rosrider-radio` (see [Radio silence](#radio-silence)).
 
 ## A service
 
@@ -319,6 +320,46 @@ an unplanned power loss, check the workspace before building:
 cd ~/rosrider_ws/src/rosrider && git status && git fsck   # an emptied file shows as modified
 ```
 
+## Radio silence
+
+duckiebot only. The WING ATTACK PLAN R card (tag 585, held up 1.5 s) puts the
+robot in radio silence, the OPA111 card (tag 586) ends it. rosrider_image's
+`program_switcher.py` runs `sudo -n /usr/local/sbin/rosrider-radio off` or
+`on`.
+
+Silence is a firewall, not the interface going down: the dongle stays
+associated and keeps its address, so DDS on the robot sees no change. The
+running program goes on and the robot's nodes keep talking to each other.
+Nothing from another host comes in over Wi-Fi and nothing goes out over the
+air: ssh, the laptop's ROS nodes, capcom and the joystick are cut until
+OPA111, the REBOOT card (524) or a reboot. Nothing is saved, so a reboot
+always ends it.
+
+- in: an iptables and ip6tables chain `RADIO_OFF` on INPUT for every `wl*`
+  interface. Packets with the robot's own address as source are let in: the
+  robot's own multicast (DDS discovery) comes back to it on the Wi-Fi
+  interface. DHCP replies are let in, so the lease is renewed.
+- out: a tc `clsact` egress filter on every `wl*` interface drops all but
+  DHCP. tc sees only what goes on the air; an iptables OUTPUT drop would also
+  drop the looped-back copy of the robot's own multicast, and with it
+  discovery on the robot.
+
+Tested on echo in two network namespaces (2026-12-12): with silence on, the
+robot's nodes kept talking and a node started during silence still found
+the others, the other side got nothing and ping failed. With it off again,
+traffic came back within 12 s.
+
+By hand on the robot:
+
+```bash
+sudo rosrider-radio status    # on or off
+sudo rosrider-radio on
+```
+
+If the dongle resets during silence (USB over-current), the tc part goes with
+the old device: run `off` again, or `on`, and see the note under
+[Wi-Fi power save](#wi-fi-power-save) on restarting ROS.
+
 ## Permissions and loggers
 
 On duckiebot. Git does not keep these owners and modes; set them when
@@ -326,7 +367,8 @@ installing.
 
 | File | Owner, mode | What it does |
 |---|---|---|
-| `/etc/sudoers.d/can-power` | root, 440 | `can` may reboot and power off without a password |
+| `/etc/sudoers.d/can-power` | root, 440 | `can` may reboot, power off and run `rosrider-radio off`, `on`, `status` without a password |
+| `/usr/local/sbin/rosrider-radio` | root, 755 | Radio silence on and off (see [Radio silence](#radio-silence)). Root-owned: `can` runs it as root |
 | `/etc/sudoers.d/can-systemctl` | root, 440 | `can` may run any `systemctl` command as root without a password |
 | `/etc/polkit-1/rules.d/50-autobot-programs.rules` | root, 644 | `can` may start, stop and restart the program services, for switching programs by card |
 | `/etc/udev/rules.d/80-video-group-override.rules` | root, 600 | Opens the video and DMA devices to every user |

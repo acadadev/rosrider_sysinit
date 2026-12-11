@@ -1,0 +1,67 @@
+#!/bin/sh
+# Copyright (c) 2026 Acada Robotics and Can Altineller
+#
+# rosrider-radio off | on | status - radio silence on the Wi-Fi, the link stays up.
+#
+# off: nothing from another host comes in over Wi-Fi, nothing goes out over the air.
+#      The interface, its address and the association stay as they are, so DDS on the
+#      robot sees no change and its nodes go on talking to each other (shared memory,
+#      and loopback: the robot's own multicast comes back to it on the Wi-Fi interface
+#      with its own address as source, which is let in). DHCP is let through, so the
+#      lease is renewed and the address does not go away.
+#        in:  iptables / ip6tables chain RADIO_OFF on INPUT for wl*: own source or DHCP
+#             let in, the rest dropped
+#        out: tc clsact egress on wl*: DHCP passes, the rest dropped. tc sees only what
+#             goes on air: the looped-back copy of the robot's own multicast does not
+#             pass there (an OUTPUT drop would kill it, and discovery on the robot).
+# on:  both removed. A reboot clears them too: nothing is saved.
+# The card programs call it through sudo (etc/sudoers.d/can-power). If the dongle
+# resets (USB over-current) the tc part goes with the device: run off again.
+set -u
+cmd=${1:-status}
+ifs=$(ls /sys/class/net | grep '^wl' || true)
+[ -n "$ifs" ] || { echo "rosrider-radio: no wl* interface" >&2; exit 1; }
+
+off() {
+    for ipt in iptables ip6tables; do
+        $ipt -w -N RADIO_OFF 2>/dev/null || $ipt -w -F RADIO_OFF
+        $ipt -w -A RADIO_OFF -m addrtype --src-type LOCAL -j RETURN
+        if [ $ipt = iptables ]; then
+            $ipt -w -A RADIO_OFF -p udp --sport 67 --dport 68 -j RETURN
+        else
+            $ipt -w -A RADIO_OFF -p udp --sport 547 --dport 546 -j RETURN
+        fi
+        $ipt -w -A RADIO_OFF -j DROP
+        for i in $ifs; do
+            $ipt -w -C INPUT -i "$i" -j RADIO_OFF 2>/dev/null || $ipt -w -I INPUT 1 -i "$i" -j RADIO_OFF
+        done
+    done
+    for i in $ifs; do
+        tc qdisc replace dev "$i" clsact
+        tc filter del dev "$i" egress 2>/dev/null || true
+        tc filter add dev "$i" egress prio 1 protocol ip flower ip_proto udp dst_port 67 action pass
+        tc filter add dev "$i" egress prio 2 protocol ipv6 flower ip_proto udp dst_port 547 action pass
+        tc filter add dev "$i" egress prio 9 matchall action drop
+    done
+}
+
+on() {
+    for ipt in iptables ip6tables; do
+        for i in $ifs; do
+            while $ipt -w -D INPUT -i "$i" -j RADIO_OFF 2>/dev/null; do :; done
+        done
+        $ipt -w -F RADIO_OFF 2>/dev/null; $ipt -w -X RADIO_OFF 2>/dev/null
+    done
+    for i in $ifs; do tc qdisc del dev "$i" clsact 2>/dev/null || true; done
+}
+
+status() {
+    if iptables -w -n -L RADIO_OFF >/dev/null 2>&1; then echo off; else echo on; fi
+}
+
+case $cmd in
+    off) off; status ;;
+    on) on; status ;;
+    status) status ;;
+    *) echo "usage: rosrider-radio off | on | status" >&2; exit 2 ;;
+esac
