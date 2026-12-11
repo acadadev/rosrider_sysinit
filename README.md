@@ -226,6 +226,22 @@ not be there; `iw ... get power_save` is the check.
 USB autosuspend is already off for the dongle (`power/control` is `on`), so
 there is no udev rule for it.
 
+**After a dongle reset, restart ROS.** ROS 2 nodes find each other through
+the multicast group `239.255.0.1`, joined on each interface when the node
+starts. When the dongle drops off USB and comes back (caretta's over-current
+resets, 2026-12-05 and 2026-12-08), its new interface has no such
+membership. Every node keeps running and ssh and ping work, but the laptop
+discovers none of them: capcom shows the services `RUNNING` and STATUS
+`LOS`. Check, on the robot:
+
+```bash
+journalctl -k -b | grep -i -e over-current -e "usb disconnect"
+ip maddr show dev $(basename /sys/class/net/wl*) | grep 239.255.0.1   # nothing: lost
+```
+
+Restart the running ROS services (capcom: `A`, then `R`) or reboot. Nothing
+restarts them automatically.
+
 ## Boot config
 
 `/boot/firmware/config.txt` is the Raspberry Pi firmware config, read at
@@ -280,6 +296,28 @@ loginctl show-user can -p Linger         # Linger=yes
 A new robot needs this before its ROS services are trusted. The other fix,
 `RemoveIPC=no` in a `/etc/systemd/logind.conf.d/` drop-in, works too; these
 robots use linger.
+
+## Power off before cutting power
+
+Shut a robot down before its battery or supply is disconnected, and wait
+until it no longer answers ping (or its green activity LED stays off):
+
+```bash
+sudo poweroff        # or capcom: P, then P (it stops the ROS services first)
+```
+
+The SD card keeps recent writes in memory for a few seconds. On 2026-12-11
+duckiebot lost power seconds after a `git pull`: `duckiebot.yaml`
+(rosrider_node's settings) and five git objects were left empty, so `git
+pull` failed, and a rebuild would have installed the empty settings. The
+fix was a fresh clone.
+
+After `git pull` or `colcon build`, run `sync` if the power might go. After
+an unplanned power loss, check the workspace before building:
+
+```bash
+cd ~/rosrider_ws/src/rosrider && git status && git fsck   # an emptied file shows as modified
+```
 
 ## Permissions and loggers
 
