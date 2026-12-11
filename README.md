@@ -322,8 +322,9 @@ cd ~/rosrider_ws/src/rosrider && git status && git fsck   # an emptied file show
 
 ## Radio silence
 
-duckiebot only. The WING ATTACK PLAN R card (tag 585, held up 1.5 s) puts the
-robot in radio silence, the OPA111 card (tag 586) ends it. rosrider_image's
+duckiebot only. The WING ATTACK PLAN R card (tag 585) puts the robot in radio
+silence, the OPA111 card (tag 586) ends it. Both work as soon as they are
+seen, no holding up. rosrider_image's
 `program_switcher.py` runs `sudo -n /usr/local/sbin/rosrider-radio off` or
 `on`.
 
@@ -349,12 +350,30 @@ robot's nodes kept talking and a node started during silence still found
 the others, the other side got nothing and ping failed. With it off again,
 traffic came back within 12 s.
 
-By hand on the robot:
+Installed on duckiebot on 2026-12-12, with the `can-power` line that lets
+`can` run it. To install it again, from this folder, as root on the robot:
 
 ```bash
-sudo rosrider-radio status    # on or off
-sudo rosrider-radio on
+visudo -cf duckiebot/etc/sudoers.d/can-power
 ```
+
+```bash
+install -o root -g root -m 755 duckiebot/usr/local/sbin/rosrider-radio /usr/local/sbin/
+```
+
+```bash
+install -o root -g root -m 440 duckiebot/etc/sudoers.d/can-power /etc/sudoers.d/
+```
+
+Check it as `can`, the user the card programs run as:
+
+```bash
+sudo -n /usr/local/sbin/rosrider-radio status    # on or off
+```
+
+By hand on the robot: `sudo rosrider-radio on` ends silence. Running `off`
+over ssh cuts that ssh session too; the robot is then reached only by the
+OPA111 or REBOOT card, or a reboot.
 
 If the dongle resets during silence (USB over-current), the tc part goes with
 the old device: run `off` again, or `on`, and see the note under
