@@ -1,0 +1,9 @@
+# this did not work, so there is a /etc/systemd/system/video-permissions.service
+#KERNEL=="video[0-9]+", SUBSYSTEM=="video4linux", GROUP="video", MODE="0666"
+KERNEL=="vchiq", GROUP="video", MODE="0666"
+KERNEL=="vcsm-cma", GROUP="video", MODE="0666"
+KERNEL=="vcio", GROUP="video", MODE="0666"
+SUBSYSTEM=="rpivid-*", GROUP="video", MODE="0666"
+SUBSYSTEM=="dma_heap", GROUP="video", MODE="0666"
+ACTION=="add", KERNEL=="media[01234]", SUBSYSTEM=="media", MODE="0666"
+KERNEL=="v4l-subdev*", SUBSYSTEM=="video4linux", MODE="0666"

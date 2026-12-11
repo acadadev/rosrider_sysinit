@@ -31,8 +31,12 @@ has `etc/systemd/system/ros-timesync.service` and
 `usr/local/sbin/ros-timesync` (see [Time sync](#time-sync)). Both have
 `etc/systemd/system/wifi-powersave-off.service` and
 `usr/local/sbin/wifi-powersave-off` (see [Wi-Fi power save](#wi-fi-power-save)).
+Both have `var/lib/systemd/linger/can`, an empty file that turns on
+lingering for `can` (see [Linger for can](#linger-for-can)).
 Both have `boot/firmware/config.txt`, the Raspberry Pi firmware config (see
 [Boot config](#boot-config)).
+duckiebot also has its sudo, polkit and udev rules, and the five-minute
+loggers (see [Permissions and loggers](#permissions-and-loggers)).
 
 ## A service
 
@@ -77,6 +81,8 @@ Every unit follows these; keep them when adding a service.
 - **`installed_files`** lists the unit, both scripts, the job directory and
   itself. It does not list the `multi-user.target.wants` symlink, which only
   exists while the service is enabled.
+- **Linger for `can`:** required on every robot, see
+  [Linger for can](#linger-for-can).
 
 ## Robots
 
@@ -128,12 +134,12 @@ ROS_DOMAIN_ID 1, ROBOT_MODEL duckiebot.
 | `cam` | enabled | `rosrider_image libcam.launch.py` | rosrider |
 | `april` | enabled | `rosrider_image april.launch.py` | rosrider, cam |
 | `commander` | enabled | `rosrider_image card_commander.launch.py` | rosrider, cam |
-| `localization` | disabled | `rosrider_image april_localization.launch.py` | rosrider, cam, april |
-| `racetrack` | disabled | `rosrider_image racetrack.launch.py` | rosrider, cam, april, localization |
-| `follow` | disabled | `rosrider_image follow.launch.py` | rosrider, cam, april, localization |
+| `carpet_localization` | disabled | `rosrider_image carpet_localization.launch.py` | rosrider, cam, april |
+| `carpet_driver` | disabled | `rosrider_image carpet_driver.launch.py` (the mat's loop) | rosrider, cam, april, carpet_localization |
+| `follow` | disabled | `rosrider_image follow.launch.py` | rosrider, cam, april |
 
-`racetrack` and `follow` are alternative programs: run one at a time.
-Starting either pulls in `localization`.
+`carpet_driver` and `follow` are alternative programs: run one at a time.
+Starting `carpet_driver` pulls in `carpet_localization`.
 
 `cam` preloads a locally built libcamera from `/usr/local/lib`
 (`LD_PRELOAD` in its start script).
@@ -247,6 +253,52 @@ journalctl -k -b | grep -i over-current       # nothing
 
 Changes take effect at the next reboot. The file is on the FAT boot
 partition, so its mode on the robot is 755 whatever it is in the repo.
+
+## Linger for can
+
+Every ROS node runs as `can` (uid 1000), and Fast DDS keeps its same-host
+transport in shared memory owned by `can` (`/dev/shm/fastrtps_*`). logind
+has `RemoveIPC=yes` (the default): when a user's last login session ends, it
+deletes every shared-memory file that user owns, whoever created it. Without
+linger, `can`'s last ssh session closing (capcom, scripts from the laptop)
+wiped Fast DDS's segments under the running nodes. Nodes on the robot then
+stopped hearing each other while UDP to the laptop kept working: on caretta
+this looked like nav2/slam freezing (TF stamps frozen, bond timeouts).
+
+With linger, `can`'s user manager stays up from boot, its "last session"
+never ends, and nothing is removed. Both robots have it:
+
+```bash
+sudo loginctl enable-linger can          # creates /var/lib/systemd/linger/can
+loginctl show-user can -p Linger         # Linger=yes
+```
+
+A new robot needs this before its ROS services are trusted. The other fix,
+`RemoveIPC=no` in a `/etc/systemd/logind.conf.d/` drop-in, works too; these
+robots use linger.
+
+## Permissions and loggers
+
+On duckiebot. Git does not keep these owners and modes; set them when
+installing.
+
+| File | Owner, mode | What it does |
+|---|---|---|
+| `/etc/sudoers.d/can-power` | root, 440 | `can` may reboot and power off without a password |
+| `/etc/sudoers.d/can-systemctl` | root, 440 | `can` may run any `systemctl` command as root without a password |
+| `/etc/polkit-1/rules.d/50-autobot-programs.rules` | root, 644 | `can` may start, stop and restart the program services, for switching programs by card |
+| `/etc/udev/rules.d/80-video-group-override.rules` | root, 600 | Opens the video and DMA devices to every user |
+| `/etc/udev/rules.d/97-ttyama.rules` | root, 600 | Opens the serial port `ttyAMA0` to every user |
+| `/etc/udev/rules.d/98-i2c.rules` | root, 600 | Opens the I2C buses (the ROSRider board) to every user |
+| `/etc/udev/rules.d/99-camera-media.rules` | root, 644 | Media devices: group `video` only (read after 80, so it wins there) |
+| `/etc/udev/rules.d/99-usb-serial.rules` | root, 600 | Names the FXIMU's serial port `/dev/fximu` |
+| `/var/spool/cron/crontabs/can` | can:crontab, 600 | `can`'s crontab: runs the two loggers every 5 minutes |
+| `/home/logs/log_pmic.py` | can, 700 | Adds the Pi's temperature, clock, throttling and voltages to `/home/logs/pmic/<host>_pmic.csv` |
+| `/home/logs/log_bus_voltage.sh`, `.py` | can, 700 and 775 | Adds the robot's bus voltage, from `/rosrider/diagnostics`, to `/home/logs/rosrider/<host>_bus_voltage.csv` |
+
+Only the loggers' scripts are in this repo, not the logs they write. Install
+the crontab with `crontab -u can var/spool/cron/crontabs/can`. Check a sudo
+rule with `visudo -cf <file>` before installing it.
 
 ## Adding a service
 
