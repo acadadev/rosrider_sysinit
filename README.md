@@ -379,6 +379,27 @@ If the dongle resets during silence (USB over-current), the tc part goes with
 the old device: run `off` again, or `on`, and see the note under
 [Wi-Fi power save](#wi-fi-power-save) on restarting ROS.
 
+## Trimmed system packages
+
+duckiebot, 2026-12-12. Ubuntu Server's image carries services a robot does
+not use; these were taken off, step by step:
+
+| What | How | Why |
+|---|---|---|
+| `snapd` | purged (`apt purge snapd`) | The only snap was snapd itself; it added boot time and refreshed in the background |
+| `modemmanager` | purged | No modem; it probes new serial devices |
+| `lttng-sessiond.service` | disabled and masked, package kept | ROS 2 tracing daemon, not used. `lttng-tools` stays: `ros-jazzy-tracetools` depends on it, purging it takes ROS along |
+| `packagekit.service` | disabled and masked, package kept | Desktop package helper, not used. Purging `packagekit` also takes the `ubuntu-server` and `ubuntu-server-raspi` metapackages, after which `apt autoremove` would strip the base system |
+
+Undo a mask with `systemctl unmask <unit>`. Kept on purpose: `sysstat`, and
+the automatic updates (`unattended-upgrades`, the `apt-daily` timers).
+
+`apt autoremove` would now take `libmbim-utils`, `libqmi-utils`,
+`squashfs-tools`, `usb-modeswitch` and `usb-modeswitch-data`, leftovers of
+the two purged packages. Left for now: `usb-modeswitch` switches some USB
+Wi-Fi dongles out of a virtual CD mode. Its rules do not list duckiebot's
+dongle (`35bc:0108`, driver `rtl8852bu`), but the Wi-Fi is the only way in.
+
 ## Permissions and loggers
 
 On duckiebot. Git does not keep these owners and modes; set them when
