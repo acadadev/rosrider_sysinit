@@ -422,6 +422,7 @@ installing.
 | `/usr/local/sbin/rosrider-radio` | root, 755 | Radio silence on and off (see [Radio silence](#radio-silence)). Root-owned: `can` runs it as root |
 | `/etc/sudoers.d/can-systemctl` | root, 440 | `can` may run any `systemctl` command as root without a password |
 | `/etc/polkit-1/rules.d/50-autobot-programs.rules` | root, 644 | `can` may start, stop and restart the program services, for switching programs by card |
+| `/etc/udev/rules.d/71-fximu2-dfu.rules` | root, 644 | Opens the FXIMU2's USB DFU boot loader (`1cbe:00ff`) to every user, for firmware updates with `fximu2_update.py` / `dfu-util` |
 | `/etc/udev/rules.d/80-video-group-override.rules` | root, 600 | Opens the video and DMA devices to every user |
 | `/etc/udev/rules.d/97-ttyama.rules` | root, 600 | Opens the serial port `ttyAMA0` to every user |
 | `/etc/udev/rules.d/98-i2c.rules` | root, 600 | Opens the I2C buses (the ROSRider board) to every user |

@@ -1,0 +1,2 @@
+# FXIMU2 (TM4C123) USB DFU boot loader in ROM, for fximu2_update.py / dfu-util without root
+SUBSYSTEM=="usb", ATTRS{idVendor}=="1cbe", ATTRS{idProduct}=="00ff", MODE="0666"
