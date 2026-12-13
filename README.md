@@ -138,6 +138,7 @@ ROS_DOMAIN_ID 1, ROBOT_MODEL duckiebot.
 | `carpet_localization` | enabled | `rosrider_image carpet_localization.launch.py` | rosrider, cam, april |
 | `carpet_driver` | enabled | `rosrider_image carpet_driver.launch.py` (the mat's loop) | rosrider, cam, april, carpet_localization |
 | `follow` | disabled | `rosrider_image follow.launch.py` | rosrider, cam, april |
+| `fximu2` | enabled | `fximu2_driver fximu2.launch.py` (workspace `/home/can/fximu2_ws`) | |
 
 `carpet_driver` and `follow` are alternative programs: run one at a time.
 The loop (`carpet_localization`, `carpet_driver`) is the boot program; the
@@ -150,6 +151,9 @@ Starting `carpet_driver` pulls in `carpet_localization`.
 (`LD_PRELOAD` in its start script).
 
 Packages come from `/home/can/rosrider_ws` unless a workspace is named.
+
+`fximu2` is the FXIMU2 IMU board's driver (`/dev/fximu`, `/imu/data`, `/imu/mag`); it
+needs nothing else running, so it waits only for the network and `ros-timesync`.
 
 ## Time sync
 
