@@ -400,9 +400,16 @@ the automatic updates (`unattended-upgrades`, the `apt-daily` timers).
 
 `apt autoremove` would now take `libmbim-utils`, `libqmi-utils`,
 `squashfs-tools`, `usb-modeswitch` and `usb-modeswitch-data`, leftovers of
-the two purged packages. Left for now: `usb-modeswitch` switches some USB
-Wi-Fi dongles out of a virtual CD mode. Its rules do not list duckiebot's
-dongle (`35bc:0108`, driver `rtl8852bu`), but the Wi-Fi is the only way in.
+the two purged packages. **Never autoremove `usb-modeswitch`:** the Wi-Fi
+dongle powers up as a virtual CD drive (Realtek `0bda:1a2b`, see
+[Wi-Fi power save](#wi-fi-power-save): the USB mode switch), and
+`usb-modeswitch`'s rule for `0bda:1a2b` turns it into the Wi-Fi adapter
+(`35bc:0108`). Without it the robot can boot with no Wi-Fi, the only way in.
+Mark both as installed by hand, so autoremove leaves them:
+
+```bash
+apt-mark manual usb-modeswitch usb-modeswitch-data
+```
 
 ## Permissions and loggers
 
