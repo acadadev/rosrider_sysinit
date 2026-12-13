@@ -58,7 +58,7 @@ export ROS_LOG_DIR=$log_path
 log info "carpet_driver_upstart: Launching ROS_HOSTNAME=$ROS_HOSTNAME, ROS_HOME=$ROS_HOME, ROS_LOG_DIR=$log_path"
 
 # this service runs as can user
-ros2 launch rosrider_image carpet_driver.launch.py &
+ros2 launch rosrider_image carpet_driver.launch.py imu:=true &
 PID=$!
 
 log info "carpet_driver_upstart: Started ros2 launch as background process, PID $PID, ROS_LOG_DIR=$ROS_LOG_DIR"
