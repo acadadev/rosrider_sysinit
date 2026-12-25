@@ -1,5 +1,5 @@
 [Unit]
-Description="bringup fximu_upstart"
+Description="bringup fximu3_upstart"
 After=network-online.target chrony.service rosrider_upstart.service lidar_upstart.service
 Wants=network-online.target chrony.service rosrider_upstart.service lidar_upstart.service
 
@@ -10,7 +10,7 @@ User=can
 Group=can
 #ExecStartPre=/bin/sleep 20
 ExecStartPre=/usr/bin/chronyc waitsync 60 0.1
-ExecStart=/usr/sbin/fximu_upstart-start
+ExecStart=/usr/sbin/fximu3_upstart-start
 
 [Install]
 WantedBy=multi-user.target

@@ -1,8 +1,8 @@
 [Unit]
 Description="bringup ekf_upstart"
 
-After=network-online.target chrony.service rosrider_upstart.service lidar_upstart.service state_upstart.service fximu_upstart.service
-Wants=network-online.target chrony.service rosrider_upstart.service lidar_upstart.service state_upstart.service fximu_upstart.service
+After=network-online.target chrony.service rosrider_upstart.service lidar_upstart.service state_upstart.service fximu3_upstart.service
+Wants=network-online.target chrony.service rosrider_upstart.service lidar_upstart.service state_upstart.service fximu3_upstart.service
 
 [Service]
 Type=simple

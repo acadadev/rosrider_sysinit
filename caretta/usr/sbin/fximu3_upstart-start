@@ -32,20 +32,20 @@ then
   fi
 fi
 
-JOB_FOLDER=/etc/ros/autobot/fximu_upstart.d
+JOB_FOLDER=/etc/ros/autobot/fximu3_upstart.d
 
 log_path="/tmp"
 if [[ ! -d $log_path ]]; then
   CREATED_LOGDIR=true
   trap 'CREATED_LOGDIR=false' ERR
-    log warn "fximu_upstart: The log directory you specified \"$log_path\" does not exist. Attempting to create."
+    log warn "fximu3_upstart: The log directory you specified \"$log_path\" does not exist. Attempting to create."
     mkdir -p $log_path 2>/dev/null
     chown can:can $log_path 2>/dev/null
     chmod ug+wr $log_path 2>/dev/null
   trap - ERR
   # if log_path could not be created, default to tmp
   if [[ $CREATED_LOGDIR == false ]]; then
-    log warn "fximu_upstart: The log directory you specified \"$log_path\" cannot be created. Defaulting to \"/tmp\"!"
+    log warn "fximu3_upstart: The log directory you specified \"$log_path\" cannot be created. Defaulting to \"/tmp\"!"
     log_path="/tmp"
   fi
 fi
@@ -55,13 +55,13 @@ export ROS_HOSTNAME=$(hostname)
 export ROS_HOME=${ROS_HOME:=$(echo ~can)/.ros}
 export ROS_LOG_DIR=$log_path
 
-log info "fximu_upstart: Launching ROS_HOSTNAME=$ROS_HOSTNAME, ROS_IP=$ROS_IP, ROS_MASTER_URI=$ROS_MASTER_URI, ROS_HOME=$ROS_HOME, ROS_LOG_DIR=$log_path"
+log info "fximu3_upstart: Launching ROS_HOSTNAME=$ROS_HOSTNAME, ROS_IP=$ROS_IP, ROS_MASTER_URI=$ROS_MASTER_URI, ROS_HOME=$ROS_HOME, ROS_LOG_DIR=$log_path"
 
 # this service runs as can user
 ros2 launch fximu_driver fximu_node.launch.py &
 PID=$!
 
-log info "fximu_upstart: Started ros2 launch as background process, PID $PID, ROS_LOG_DIR=$ROS_LOG_DIR"
-echo "$PID" > $log_path/fximu_upstart.pid
+log info "fximu3_upstart: Started ros2 launch as background process, PID $PID, ROS_LOG_DIR=$ROS_LOG_DIR"
+echo "$PID" > $log_path/fximu3_upstart.pid
 
 wait "$PID"

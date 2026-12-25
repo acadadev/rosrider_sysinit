@@ -99,8 +99,12 @@ ROS_DOMAIN_ID 2, ROBOT_MODEL caretta.
 | `slam2` | enabled | `rosrider_nav rosrider_slam.launch.py` | rosrider, lidar, state |
 | `nav2` | enabled | `rosrider_nav rosrider_nav.launch.py use_twist_mux:=true` | rosrider, lidar, state |
 | `carto` | disabled | `rosrider_cartographer cartographer_noimu.launch.py` | rosrider, lidar, state |
-| `fximu` | disabled | `fximu_driver fximu_node.launch.py` (fximu_ws) | rosrider, lidar |
-| `ekf` | disabled | `rosrider_node ekf.launch.py` | rosrider, lidar, state, fximu |
+| `fximu3` | disabled | `fximu_driver fximu_node.launch.py` (fximu_ws) | rosrider, lidar |
+| `ekf` | disabled | `rosrider_node ekf.launch.py` | rosrider, lidar, state, fximu3 |
+
+`fximu3` is the FXIMU3 IMU board's driver (`/dev/fximu`). `/etc/udev/rules.d/71-fximu3-dfu.rules`
+(root, 644) opens the board's USB DFU boot loader (`1cbe:00ff`) to every user, for firmware updates
+with `fximu3_update.py`.
 
 caretta runs a PREEMPT_RT kernel (`linux-raspi-realtime`; `/sys/kernel/realtime`
 is 1). `rosrider` is its one real-time service:
